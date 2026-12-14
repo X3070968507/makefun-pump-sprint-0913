@@ -186,9 +186,10 @@ function entryOrders(
       track.bought = true;
       track.entryPrice = priceOf(state.curves.get(mint) as Curve);
       track.entrySlot = batch.slot;
-      if (track.entryPrice !== null && track.entryPrice > track.peakPrice) {
-        track.peakPrice = track.entryPrice;
-      }
+      // The trailing stop measures from our entry, not from any pre-entry
+      // spike: reset the peak so an old high cannot trigger a fake exit
+      // on a position that never actually gained.
+      if (track.entryPrice !== null) track.peakPrice = track.entryPrice;
     }
     cash -= amount + tx;
     slots -= 1;
